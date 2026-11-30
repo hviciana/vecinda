@@ -49,10 +49,4 @@ assert.equal(normalizarViviendas(20.9), 20);
 assert.equal(normalizarViviendas(99999), VECINDA_CONFIG.suscripcion.maxViviendas);
 assert.equal(cuotaMensual("50"), 80);
 
-// El catálogo tiene lo acordado
-const precios = Object.fromEntries(VECINDA_CONFIG.servicios.map(s => [s.id, s.precio]));
-assert.deepEqual(precios, { junta: 45, morosos: 25, onboarding: 60 });
-assert.equal(VECINDA_CONFIG.marketplace.costeParaComunidad, 0);
-assert.equal(VECINDA_CONFIG.marketplace.presupuestosPorSolicitud, 3);
-
 console.log("pricing.js: todos los tests OK");

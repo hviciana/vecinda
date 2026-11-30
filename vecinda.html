@@ -4,56 +4,88 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vecinda · Prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-  :root { --bg:#eef2f1; --card:#fff; --ink:#16231f; --muted:#6b7a75; --brand:#0f766e; --brand-d:#0b5a54; --soft:#d9efec; --warn:#b45309; --bad:#b91c1c; --ok:#15803d; --line:#e1e8e6; }
+  /* Sobrio y fiable: azul petróleo profundo para la estructura, verde azulado para la acción, neutros fríos. */
+  :root {
+    --bg:#f2f5f7; --card:#ffffff; --ink:#0f1f2c; --muted:#5b6b78; --line:#e2e8ec;
+    --head:#0c2533; --brand:#0d7a70; --brand-d:#0a5f57; --soft:#e3f1ef; --on-brand:#ffffff;
+    --ok:#157a3d; --ok-bg:#dff3e6; --warn:#a85a06; --warn-bg:#fdf0d5; --bad:#b42323;
+    --hyp-bg:#fff8e6; --hyp-line:#efd08a; --shadow:0 1px 2px rgba(12,37,51,.06), 0 4px 14px rgba(12,37,51,.05);
+    --font:"Inter",system-ui,"Segoe UI",Roboto,sans-serif; --display:"Space Grotesk","Inter",system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0c1419; --card:#142029; --ink:#e7eff3; --muted:#93a4b0; --line:#25343e;
+    --head:#0a1a23; --brand:#2bb3a5; --brand-d:#5ad1c4; --soft:#143733; --on-brand:#06201d;
+    --ok:#5fd18a; --ok-bg:#12351f; --warn:#f0b255; --warn-bg:#3a2a0c; --bad:#ff8585;
+    --hyp-bg:#2b2410; --hyp-line:#5b4a1d; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark; } }
+  :root[data-theme="dark"] {
+    --bg:#0c1419; --card:#142029; --ink:#e7eff3; --muted:#93a4b0; --line:#25343e;
+    --head:#0a1a23; --brand:#2bb3a5; --brand-d:#5ad1c4; --soft:#143733; --on-brand:#06201d;
+    --ok:#5fd18a; --ok-bg:#12351f; --warn:#f0b255; --warn-bg:#3a2a0c; --bad:#ff8585;
+    --hyp-bg:#2b2410; --hyp-line:#5b4a1d; --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark; }
   * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:system-ui,Segoe UI,Roboto,sans-serif; display:grid; place-items:center; min-height:100vh; padding:16px; }
-  .phone { width:min(420px,100%); height:min(820px,calc(100vh - 32px)); background:var(--bg); border-radius:26px; box-shadow:0 20px 60px #0003; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--line); }
-  header { background:var(--brand); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; }
-  header h1 { margin:0; font-size:19px; letter-spacing:.3px; }
-  header small { opacity:.85; display:block; font-size:12px; }
-  header button { background:#ffffff26; color:#fff; border:0; border-radius:8px; padding:6px 10px; font-size:12px; cursor:pointer; }
-  main { flex:1; overflow:auto; padding:14px; }
-  nav { display:flex; background:var(--card); border-top:1px solid var(--line); }
-  nav button { flex:1; border:0; background:none; padding:10px 2px 8px; font-size:11px; color:var(--muted); cursor:pointer; }
-  nav button span { display:block; font-size:19px; }
-  nav button.on { color:var(--brand); font-weight:700; }
-  .card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px #0001; }
-  .card h3 { margin:0 0 8px; font-size:15px; }
-  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--font); font-size:14px; line-height:1.45; display:grid; place-items:center; min-height:100vh; padding:16px; -webkit-font-smoothing:antialiased; }
+  .phone { width:min(430px,100%); height:min(840px,calc(100vh - 32px)); background:var(--bg); border-radius:22px; box-shadow:0 24px 70px rgba(12,37,51,.25); display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--line); }
+  header { background:var(--head); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .brandrow { display:flex; align-items:center; gap:10px; min-width:0; }
+  .brandrow svg { flex:none; }
+  header h1 { margin:0; font:700 18px var(--display); letter-spacing:.2px; }
+  header small { opacity:.75; display:block; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:230px; }
+  header button { background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:6px 12px; font:500 12px var(--font); cursor:pointer; }
+  header button:hover { background:rgba(255,255,255,.2); }
+  main { flex:1; overflow:auto; padding:16px; }
+  nav { display:flex; background:var(--card); border-top:1px solid var(--line); padding:0 4px; }
+  nav button { flex:1; border:0; background:none; padding:9px 2px 8px; font:500 11px var(--font); color:var(--muted); cursor:pointer; position:relative; }
+  nav button svg { display:block; margin:0 auto 3px; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  nav button.on { color:var(--brand); font-weight:600; }
+  nav button.on::before { content:""; position:absolute; top:0; left:22%; right:22%; height:3px; border-radius:0 0 3px 3px; background:var(--brand); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:var(--shadow); }
+  .card h3 { margin:0 0 10px; font:600 15px var(--display); letter-spacing:.1px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
   .row:last-child { border:0; }
   .muted { color:var(--muted); font-size:12px; }
-  .big { font-size:28px; font-weight:700; }
+  .big { font:700 32px var(--display); font-variant-numeric:tabular-nums; letter-spacing:-.5px; }
   .pos { color:var(--ok); } .neg { color:var(--bad); }
-  .tag { font-size:11px; padding:2px 8px; border-radius:99px; background:var(--soft); color:var(--brand-d); white-space:nowrap; }
-  .tag.warn { background:#fef3c7; color:var(--warn); } .tag.ok { background:#dcfce7; color:var(--ok); }
-  input, select, textarea { width:100%; font:inherit; padding:10px; border:1px solid var(--line); border-radius:10px; margin:4px 0 10px; background:#fff; }
-  label { font-size:12px; color:var(--muted); }
-  .btn { background:var(--brand); color:#fff; border:0; border-radius:10px; padding:11px 14px; font:inherit; font-weight:600; cursor:pointer; width:100%; }
-  .btn:hover { background:var(--brand-d); }
-  .btn.sec { background:var(--soft); color:var(--brand-d); }
-  .btn.sm { width:auto; padding:6px 10px; font-size:12px; }
-  .bar { height:10px; background:var(--line); border-radius:99px; overflow:hidden; margin:6px 0; display:flex; }
+  b, .price, .big { font-variant-numeric:tabular-nums; }
+  .tag { font:600 11px var(--font); padding:3px 9px; border-radius:99px; background:var(--soft); color:var(--brand-d); white-space:nowrap; }
+  .tag.warn { background:var(--warn-bg); color:var(--warn); } .tag.ok, .tag.free { background:var(--ok-bg); color:var(--ok); }
+  input, select, textarea { width:100%; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; margin:4px 0 12px; background:var(--card); color:var(--ink); }
+  input::placeholder, textarea::placeholder { color:var(--muted); opacity:.7; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, .btn:focus-visible, nav button:focus-visible, .link:focus-visible, header button:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  label { font:500 12px var(--font); color:var(--muted); }
+  .btn { background:var(--brand); color:var(--on-brand); border:0; border-radius:10px; padding:12px 14px; font:600 14px var(--font); cursor:pointer; width:100%; transition:background .15s, transform .05s; }
+  .btn:hover { background:var(--brand-d); } .btn:active { transform:translateY(1px); }
+  .btn.sec { background:var(--soft); color:var(--brand-d); } .btn.sec:hover { filter:brightness(.96); }
+  .btn.sm { width:auto; padding:7px 12px; font-size:12px; }
+  .bar { height:10px; background:var(--line); border-radius:99px; overflow:hidden; margin:8px 0; display:flex; }
   .bar i { display:block; height:100%; } .yes { background:var(--ok); } .no { background:var(--bad); }
-  .hyp { font-size:11px; color:var(--warn); background:#fffbeb; border:1px dashed #f5d38a; border-radius:8px; padding:6px 8px; margin-top:8px; }
-  .hero { text-align:center; padding:26px 8px 8px; } .hero h2 { margin:6px 0; font-size:26px; color:var(--brand-d); }
+  .hyp { font-size:11px; color:var(--warn); background:var(--hyp-bg); border:1px dashed var(--hyp-line); border-radius:8px; padding:7px 9px; margin-top:8px; }
+  .hero { text-align:center; padding:22px 8px 10px; } .hero h2 { margin:8px 0 6px; font:700 28px var(--display); letter-spacing:-.4px; color:var(--ink); }
+  .hero p { margin:6px auto; max-width:30ch; }
   .check { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:var(--muted); margin-bottom:12px; } .check input { width:auto; margin:2px 0 0; }
-  .actions { display:flex; gap:6px; margin-top:6px; flex-wrap:wrap; }
+  .actions { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap; }
   .seg { display:flex; background:var(--soft); border-radius:10px; padding:3px; margin:8px 0; }
-  .seg button { flex:1; border:0; background:none; font:inherit; font-size:13px; padding:8px; border-radius:8px; color:var(--brand-d); cursor:pointer; }
-  .seg button.on { background:var(--brand); color:#fff; font-weight:600; }
-  .price { font-size:30px; font-weight:700; color:var(--brand-d); }
-  .tag.free { background:#dcfce7; color:var(--ok); }
+  .seg button { flex:1; border:0; background:none; font:500 13px var(--font); padding:8px; border-radius:8px; color:var(--brand-d); cursor:pointer; }
+  .seg button.on { background:var(--brand); color:var(--on-brand); font-weight:600; }
+  .price { font:700 30px var(--display); color:var(--brand-d); letter-spacing:-.4px; }
   .link { background:none; border:0; color:var(--brand); text-decoration:underline; font:inherit; font-size:13px; cursor:pointer; padding:4px; }
+  .trust { display:grid; gap:10px; margin:6px 2px 14px; padding:0; list-style:none; }
+  .trust li { display:flex; gap:10px; align-items:flex-start; font-size:13px; color:var(--muted); }
+  .trust svg { flex:none; width:18px; height:18px; margin-top:1px; fill:none; stroke:var(--brand); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .trust b { color:var(--ink); font-weight:600; }
+  .cta { display:flex; flex-direction:column; gap:10px; }
+  .cta .btn { padding:15px; font-size:16px; }
+  .btn.ghost { background:var(--card); color:var(--ink); border:1.5px solid var(--line); } .btn.ghost:hover { background:var(--soft); border-color:var(--brand); }
   input[type=range] { padding:0; border:0; }
-  .svc { padding:10px 0; border-bottom:1px solid var(--line); } .svc:last-child { border:0; }
-  .svc .top { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
-  ul.inc { margin:6px 0 0; padding-left:18px; font-size:13px; } ul.inc li { margin:2px 0; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+  @media (max-width:460px) { body { padding:0; } .phone { height:100vh; border-radius:0; border:0; } }
 </style>
 </head>
 <body>
 <div class="phone">
-  <header><div><h1>🏘️ Vecinda</h1><small id="sub"></small></div><button id="out" style="display:none">Salir</button></header>
+  <header><div class="brandrow"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d7a70"/><path d="M7 15.5 16 8l9 7.5V24a1 1 0 0 1-1 1h-5v-6h-6v6H8a1 1 0 0 1-1-1z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><div><h1>Vecinda</h1><small id="sub"></small></div></div><button id="out" style="display:none">Salir</button></header>
   <main id="main"></main>
   <nav id="nav" style="display:none"></nav>
 </div>
@@ -69,8 +101,7 @@ const hyp = t => `<div class="hyp">${t}</div>`;
 
 const seed = () => ({
   user:null, tab:"inicio",
-  comunidad:{ nombre:"Comunidad C/ Ejemplo 12", ciudad:"Madrid", viviendas:40, plan:{estado:"base", ciclo:null, desde:null} },
-  servicios:[],
+  comunidad:{ nombre:"Comunidad C/ Ejemplo 12", ciudad:"Madrid", tramo:1, plan:{estado:"base", ciclo:null, desde:null} },
   viviendas:{},     // por vivienda: titular, cuota, deuda, historial de titulares
   traspasos:[],     // ventas / transmisiones de vivienda
   gastos:[
@@ -97,8 +128,8 @@ const seed = () => ({
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { S = seed(); }
 S.invitaciones = S.invitaciones || seed().invitaciones;                 // datos guardados antes de este cambio
 if (S.user && S.user.rol === "vecino") S.user.rol = "propietario";      // migración del rol antiguo
+if (S.comunidad.tramo == null) S.comunidad.tramo = indiceTramo(S.comunidad.viviendas || 40);   // datos guardados con nº exacto de viviendas
 S.comunidad.plan = S.comunidad.plan || seed().comunidad.plan;           // datos guardados antes de los modelos de negocio
-S.servicios = S.servicios || [];
 S.viviendas = S.viviendas || {};
 S.traspasos = S.traspasos || [];
 const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
@@ -118,8 +149,9 @@ const rolLabel = () => isPres() ? "Presidente" : isConserje() ? "Conserje" : (is
 const nextId = a => a.reduce((m,x)=>Math.max(m,x.id),0)+1;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-const TABS = [["inicio","🏠","Inicio"],["cuentas","💶","Cuentas"],["avisos","📢","Avisos"],["incidencias","🛠️","Incidencias"],["votar","🗳️","Votar"]];
-const tabsFor = () => isPres() ? [...TABS, ["plan","💼","Plan"]]   // suscripción y servicios: solo presidente
+const ICONS = {"inicio": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z\"/></svg>", "cuentas": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 7a2 2 0 0 1 2-2h13v4\"/><path d=\"M3 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z\"/><path d=\"M16 14h.01\"/></svg>", "avisos": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.9 1.9 0 0 0 3.4 0\"/></svg>", "incidencias": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.5 2.5-2.3-.6-.6-2.3z\"/></svg>", "votar": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 11 3 3 8-8\"/><path d=\"M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9\"/></svg>", "plan": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18\"/></svg>"};
+const TABS = [["inicio",ICONS.inicio,"Inicio"],["cuentas",ICONS.cuentas,"Cuentas"],["avisos",ICONS.avisos,"Avisos"],["incidencias",ICONS.incidencias,"Incidencias"],["votar",ICONS.votar,"Votar"]];
+const tabsFor = () => isPres() ? [...TABS, ["plan",ICONS.plan,"Plan"]]   // suscripción: solo presidente
   : isInq() ? TABS.filter(t => t[0] === "avisos" || t[0] === "incidencias")   // el inquilino solo ve avisos e incidencias
   : TABS;
 
@@ -142,27 +174,46 @@ function render() {
     S.user = null; save(); alert("Tu acceso como inquilino ha sido dado de baja por el propietario."); return render();
   }
   if (!tabsFor().some(t => t[0] === S.tab)) S.tab = tabsFor()[0][0];   // pestaña no permitida para este rol
-  $("nav").innerHTML = tabsFor().map(([k,i,l]) => `<button class="${S.tab===k?"on":""}" onclick="go('${k}')"><span>${i}</span>${l}</button>`).join("");
+  $("nav").innerHTML = tabsFor().map(([k,i,l]) => `<button class="${S.tab===k?"on":""}" onclick="go('${k}')">${i}${l}</button>`).join("");
   $("main").innerHTML = ({inicio, cuentas, avisos, incidencias, votar, plan})[S.tab]();
   $("main").scrollTop = 0;
 }
 const go = t => { S.tab = t; save(); render(); };
-$("out").onclick = () => { S.user = null; verPlanes = false; save(); render(); };
+$("out").onclick = () => { S.user = null; verPlanes = false; pantalla = "inicio"; save(); render(); };
 
 /* ---------- Registro / onboarding ---------- */
 let mode = "propietario";
+let pantalla = "inicio";   // portal: "inicio" (2 botones) | "login" | "crear"
+const irPortal = (p, m) => { pantalla = p; if (m) mode = m; renderWelcome(); };
 function renderWelcome() {
+  if (pantalla === "inicio") {
+    $("main").innerHTML = `
+    <div class="hero">${`<svg width="56" height="56" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d7a70"/><path d="M7 15.5 16 8l9 7.5V24a1 1 0 0 1-1 1h-5v-6h-6v6H8a1 1 0 0 1-1-1z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`}<h2>Vecinda</h2>
+    <p class="muted" style="font-size:14px">La gestión de tu comunidad de vecinos, clara y transparente.</p></div>
+    <div class="card cta">
+      <button class="btn" onclick="irPortal('login','propietario')">Iniciar sesión</button>
+      <button class="btn ghost" onclick="irPortal('crear','crear')">Crear comunidad</button>
+    </div>
+    <ul class="trust">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>Cuentas a la vista.</b> Cada gasto con su justificante, visible para todos los vecinos.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>Decisiones con voto.</b> Los presupuestos se votan, un voto por vivienda.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>Los vecinos nunca pagan.</b> La cuenta de vecino es gratuita.</span></li>
+    </ul>
+    <p style="text-align:center"><button class="link" onclick="verPlanes=true;render()">Ver planes y precios</button></p>
+    <p class="muted" style="text-align:center">Prototipo de práctica · los datos solo se guardan en tu navegador</p>`;
+    return;
+  }
+  const crear = pantalla === "crear";
   $("main").innerHTML = `
-  <div class="hero"><div style="font-size:48px">🏘️</div><h2>Vecinda</h2>
-  <p class="muted">Cuentas visibles, avisos e incidencias en un solo sitio, y votaciones sin reuniones interminables.</p>
-  <p><span class="tag free">Gratis para vecinos</span> <button class="link" onclick="verPlanes=true;render()">Ver planes y precios</button></p></div>
+  <button class="link" onclick="irPortal('inicio')">← Volver</button>
+  <div class="hero" style="padding-top:6px"><h2>${crear ? "Crear comunidad" : "Iniciar sesión"}</h2></div>
   <div class="card">
-    <div class="actions" style="margin:0 0 10px">
+    ${crear ? "" : `<div class="actions" style="margin:0 0 10px">
       <button class="btn sm ${mode==="propietario"?"":"sec"}" style="flex:1" onclick="mode='propietario';renderWelcome()">Propietario</button>
       <button class="btn sm ${mode==="inquilino"?"":"sec"}" style="flex:1" onclick="mode='inquilino';renderWelcome()">Inquilino</button>
       <button class="btn sm ${mode==="presidente"?"":"sec"}" style="flex:1" onclick="mode='presidente';renderWelcome()">Presidente</button>
       <button class="btn sm ${mode==="conserje"?"":"sec"}" style="flex:1" onclick="mode='conserje';renderWelcome()">Conserje</button>
-    </div>
+    </div>`}
     <label>Nombre</label><input id="f_nombre" placeholder="Ana García">
     ${mode==="conserje" ? `
       <label>Código de tu comunidad</label><input id="f_cod" value="VEC-4821">
@@ -173,20 +224,22 @@ function renderWelcome() {
     ` : mode==="propietario" ? `
       <label>Vivienda (piso y puerta)</label><input id="f_viv" placeholder="2ºC">
       <label>Código de tu comunidad</label><input id="f_cod" value="VEC-4821">
+    ` : mode==="presidente" ? `
+      <label>Código de tu comunidad</label><input id="f_cod" value="VEC-4821">
+      <div class="hyp">Entras en tu comunidad ya creada, sin modificar sus datos. Para una comunidad nueva, vuelve y pulsa «Crear comunidad».</div>
     ` : `
       <label>Nombre de la comunidad</label><input id="f_com" value="${esc(S.comunidad.nombre)}">
-      <label>Nº de viviendas</label><input id="f_nv" type="number" min="${VECINDA_CONFIG.suscripcion.minViviendas}" value="${S.comunidad.viviendas}" oninput="upd()">
+      <label>Tamaño de la comunidad</label><select id="f_nv" onchange="upd()">${VECINDA_CONFIG.suscripcion.tramos.map((t, i) => `<option value="${i}" ${i === S.comunidad.tramo ? "selected" : ""}>${tramoLabel(t)}</option>`).join("")}</select>
       <label>Saldo actual de la cuenta de la comunidad (€)</label><input id="f_saldo" type="number" step="0.01" placeholder="0">
-      <div class="card" style="background:var(--soft);box-shadow:none"><div class="muted">Suscripción opcional · la paga la comunidad</div><div id="pp">${precioResumenHTML(resumenPrecio(S.comunidad.viviendas))}</div>
+      <div class="card" style="background:var(--soft);box-shadow:none"><div class="muted">Suscripción opcional · la paga la comunidad</div><div id="pp">${precioResumenHTML(S.comunidad.tramo)}</div>
       <div class="muted" style="margin-top:6px">Empiezas con el Plan Base gratuito. Los vecinos nunca pagan.</div>${hyp(NOTA)}</div>
     `}
     <div class="check"><input type="checkbox" id="f_rgpd"><span>Acepto el tratamiento de mis datos para gestionar la comunidad (RGPD). <i>Texto legal pendiente de revisar.</i></span></div>
-    <button class="btn" onclick="enter()">${mode==="presidente" ? "Crear comunidad (≈5 min)" : "Entrar en menos de un minuto"}</button>
-  </div>
-  <p class="muted" style="text-align:center">Prototipo de práctica · los datos solo se guardan en tu navegador</p>`;
+    <button class="btn" onclick="enter()">${crear ? "Crear comunidad (≈5 min)" : "Entrar"}</button>
+  </div>`;
 }
-function upd() { $("pp").innerHTML = precioResumenHTML(resumenPrecio($("f_nv").value)); }
-const precioResumenHTML = r => `<div class="price">${eurP(r.mensual)}/mes</div><div class="muted">≈ ${eurP(r.porVivienda)} por vivienda al mes (cuota fija por rango)</div>`;
+function upd() { $("pp").innerHTML = precioResumenHTML(+$("f_nv").value); }
+const precioResumenHTML = i => { const r = resumenPrecio(VECINDA_CONFIG.suscripcion.tramos[i].hasta); return `<div class="price">${eurP(r.mensual)}/mes</div><div class="muted">≈ ${eurP(r.porVivienda)} por vivienda al mes con el rango completo (cuota fija por rango)</div>`; };
 function enter() {
   const nombre = $("f_nombre").value.trim();
   if (!nombre) return alert("Escribe tu nombre.");
@@ -207,15 +260,17 @@ function enter() {
     if (v.titular && !same(v.titular, nombre)) return alert(`La vivienda ${viv} ya tiene titular. Si la has comprado, el presidente debe registrar el traspaso a tu nombre.`);
     if (!v.titular) { v.titular = nombre; v.historial.push({nombre, desde:today(), hasta:null}); }
     S.user = {rol:"propietario", nombre, vivienda:viv};
+  } else if (mode === "presidente") {
+    S.user = {rol:"presidente", nombre, vivienda:"Presidencia"};
   } else {
     S.comunidad.nombre = $("f_com").value.trim() || S.comunidad.nombre;
-    S.comunidad.viviendas = normalizarViviendas($("f_nv").value);
+    S.comunidad.tramo = Math.max(0, Math.min(VECINDA_CONFIG.suscripcion.tramos.length - 1, parseInt($("f_nv").value, 10) || 0));
     const s0 = parseFloat($("f_saldo").value);
     if (isNaN(s0)) return alert("Indica el saldo actual de la cuenta de la comunidad (0 si está vacía).");
     S.gastos = [{id:1, concepto:"Saldo inicial", importe:s0, fecha:today(), inicial:true}];   // la contabilidad arranca desde este saldo
     S.user = {rol:"presidente", nombre, vivienda:"Presidencia"};
   }
-  S.tab = "inicio"; save(); render();
+  S.tab = "inicio"; pantalla = "inicio"; save(); render();
 }
 
 /* ---------- Vistas ---------- */
@@ -225,12 +280,12 @@ function inicio() {
   const abiertas = S.incidencias.filter(i=>i.estado!=="Resuelta").length;
   const pend = S.votaciones.filter(v=>canVoteOn(v) && !v.votado.includes(voterKey())).length;
   return `
-  <div class="card"><div class="muted">Hola, ${esc(S.user.nombre)} 👋</div>
+  <div class="card"><div class="muted">Hola, ${esc(S.user.nombre)}</div>
     <div class="muted" style="margin-top:8px">Saldo de la comunidad</div><div class="big ${saldo()>=0?"pos":"neg"}">${eur(saldo())}</div></div>
   <div class="card"><h3>Pendiente</h3>
-    ${isConserje() ? "" : `<div class="row"><span>🗳️ Votaciones sin tu voto</span><span class="tag ${pend?"warn":"ok"}">${pend}</span></div>`}
-    <div class="row"><span>🛠️ Incidencias abiertas</span><span class="tag">${abiertas}</span></div>
-    <div class="row"><span>📢 Último aviso</span><span class="muted">${S.avisos[0] ? esc(S.avisos[0].titulo) : "—"}</span></div></div>
+    ${isConserje() ? "" : `<div class="row"><span>Votaciones sin tu voto</span><span class="tag ${pend?"warn":"ok"}">${pend}</span></div>`}
+    <div class="row"><span>Incidencias abiertas</span><span class="tag">${abiertas}</span></div>
+    <div class="row"><span>Último aviso</span><span class="muted">${S.avisos[0] ? esc(S.avisos[0].titulo) : "—"}</span></div></div>
   ${isPres() ? traspasosCard() + planResumenCard() : ""}
   ${S.user.rol === "propietario" ? viviendaCard() + invitesCard() : ""}
   ${isPres() || isConserje() ? "" : `<p class="muted">Tu cuenta de vecino es gratuita. Vecinda la financia la comunidad (si decide contratar un plan), nunca tú.</p>`}
@@ -238,13 +293,13 @@ function inicio() {
 }
 function planResumenCard() {
   const p = S.comunidad.plan, sus = p.estado === "suscrita";
-  const t = VECINDA_CONFIG.suscripcion.tramos[p.tramo != null ? p.tramo : indiceTramo(S.comunidad.viviendas)], r = resumenPrecio(t.hasta, p.ciclo || "mensual");
+  const t = VECINDA_CONFIG.suscripcion.tramos[p.tramo != null ? p.tramo : S.comunidad.tramo], r = resumenPrecio(t.hasta, p.ciclo || "mensual");
   return `<div class="card"><h3>Plan de la comunidad</h3>
     ${sus ? `<div class="row"><span>Suscripción ${p.ciclo}</span><b>${eurP(r.totalPeriodo)}/${r.ciclo === "anual" ? "año" : "mes"}</b></div>
-      <div class="row"><span class="muted">${tramoLabel(t)}</span><span class="muted">≈ ${eurP(r.equivMensual / S.comunidad.viviendas)}/vivienda/mes</span></div>`
+      <div class="row"><span class="muted">${tramoLabel(t)}</span><span class="muted">≈ ${eurP(r.porVivienda)}/vivienda/mes</span></div>`
     : `<div class="row"><span>Plan Base</span><span class="tag free">Gratis</span></div>
       <div class="muted">Avisos, incidencias y comunicación sin coste.</div>`}
-    <button class="btn sec" style="margin-top:8px" onclick="go('plan')">Ver suscripción y servicios</button></div>`;
+    <button class="btn sec" style="margin-top:8px" onclick="go('plan')">Ver suscripción</button></div>`;
 }
 function invitesCard() {
   const mias = S.invitaciones.filter(i => i.vivienda === S.user.vivienda);
@@ -265,7 +320,7 @@ function viviendaCard() {
     <div class="row"><span>Inquilino</span><span class="muted">${inq.length ? esc(inq.map(i => i.inquilino).join(", ")) : "Ninguno"}</span></div>
     <div class="row"><span>Titulares anteriores</span><span class="muted">${ant}</span></div>
     ${t ? `<div class="hyp" style="color:var(--brand-d);background:var(--soft);border-color:var(--brand)"><b>Venta en curso</b>${t.comprador ? " a " + esc(t.comprador) : ""} · ${ESTADO_TRASP[t.estado]}
-        ${t.estado === "certificado" ? `<div style="margin-top:4px">Deuda certificada: <b>${eurP(t.deuda)}</b></div><div class="actions"><button class="btn sec sm" onclick="descargarCertificado(${t.id})">📄 Certificado de deuda</button></div>` : ""}
+        ${t.estado === "certificado" ? `<div style="margin-top:4px">Deuda certificada: <b>${eurP(t.deuda)}</b></div><div class="actions"><button class="btn sec sm" onclick="descargarCertificado(${t.id})">Certificado de deuda</button></div>` : ""}
         <div class="actions"><button class="btn sec sm" onclick="cancelarVenta(${t.id})">Cancelar venta</button></div></div>`
     : verVenta ? ventaForm() : `<button class="btn sec" style="margin-top:8px" onclick="verVenta=true;render()">Vender o transmitir mi vivienda</button>`}</div>`;
 }
@@ -302,7 +357,7 @@ function descargarCertificado(id) {
 function traspasosCard() {
   const act = S.traspasos.filter(t => t.estado === "solicitado" || t.estado === "certificado");
   if (!act.length) return "";
-  return `<div class="card"><h3>🔑 Ventas de vivienda</h3>
+  return `<div class="card"><h3>Ventas de vivienda</h3>
     ${act.map(t => `<div class="svc"><div class="top"><b>${esc(t.vivienda)} · ${esc(t.vendedor)}</b><span class="tag ${t.estado === "certificado" ? "ok" : "warn"}">${t.estado}</span></div>
       <div class="muted">Comprador: ${t.comprador ? esc(t.comprador) : "sin indicar"}${t.fecha ? " · escritura " + t.fecha : ""} · Inquilino: ${t.inquilino === "baja" ? "se da de baja" : "sigue"}</div>
       ${t.estado === "solicitado" ? `<label>Deuda pendiente de la vivienda (€)</label><input id="d_${t.id}" type="number" min="0" step="0.01" value="${getViv(t.vivienda).deuda}">
@@ -334,13 +389,13 @@ function genInv() {
 }
 function delInv(c) { S.invitaciones = S.invitaciones.filter(i => i.codigo !== c); save(); render(); }
 
-/* ---------- Planes, calculadora y servicios (precios: ver pricing.js) ---------- */
+/* ---------- Planes y calculadora (precios: ver pricing.js) ---------- */
 let calcT = null, calcCiclo = "mensual";   // calcT: índice del rango elegido
 const tramoLabel = t => t.desde === 1 ? `Hasta ${t.hasta} viviendas` : t.hasta >= VECINDA_CONFIG.suscripcion.maxViviendas ? `Más de ${t.desde - 1} viviendas` : `${t.desde}–${t.hasta} viviendas`;
 
 function calcCard() {
   const cfg = VECINDA_CONFIG.suscripcion;
-  if (calcT === null) calcT = indiceTramo(S.comunidad.viviendas);
+  if (calcT === null) calcT = S.comunidad.tramo;
   return `<div class="card"><h3>Calculadora de cuota</h3>
     <label>Rango de viviendas de la comunidad</label>
     <select id="c_tr" onchange="calcSet(this.value)">${cfg.tramos.map((t, i) => `<option value="${i}" ${i === calcT ? "selected" : ""}>${tramoLabel(t)} · ${eurP(t.cuotaMensual)}/mes</option>`).join("")}</select>
@@ -355,7 +410,7 @@ function calcOut() {
   const cfg = VECINDA_CONFIG.suscripcion, t = cfg.tramos[calcT], r = resumenPrecio(t.hasta, calcCiclo);
   const per = r.ciclo === "anual" ? "año" : "mes";
   const p = S.comunidad.plan, comprar = S.user && isPres() && S.tab === "plan";
-  const actual = p.estado === "suscrita" && p.ciclo === r.ciclo && (p.tramo != null ? p.tramo : indiceTramo(S.comunidad.viviendas)) === calcT;
+  const actual = p.estado === "suscrita" && p.ciclo === r.ciclo && (p.tramo != null ? p.tramo : S.comunidad.tramo) === calcT;
   return `<div class="price">${eurP(r.totalPeriodo)}<span style="font-size:15px">/${per}</span></div>
     <div class="muted">Cuota fija para la comunidad (${tramoLabel(t).toLowerCase()})</div>
     <div class="row" style="margin-top:6px"><span>Por vivienda con el rango completo</span><b>≈ ${eurP(r.porVivienda)}/mes</b></div>
@@ -383,38 +438,19 @@ function planesCards() {
       <div class="muted" style="margin-top:6px">La contrata el presidente con el acuerdo de la comunidad. Los vecinos nunca pagan.</div>
       ${hyp(NOTA + " Prototipo: el reparto de funciones entre Plan Base y Suscripción aún no se aplica en la app.")}</div>`;
 }
-function serviciosCard(inter) {
-  return `<div class="card"><h3>Servicios a la carta</h3><div class="muted">Pago puntual con cargo a la comunidad, solo si los necesitas.</div>
-    ${VECINDA_CONFIG.servicios.map(s => {
-      const hecho = inter && s.unidad === "pago único" && S.servicios.some(x => x.servicio === s.id);
-      return `<div class="svc"><div class="top"><b>${s.icono} ${esc(s.nombre)}</b><b>${eurP(s.precio)}</b></div>
-        <div class="muted">${esc(s.unidad)} · ${esc(s.descripcion)}</div>
-        ${!inter ? "" : hecho ? `<span class="tag ok" style="margin-top:6px;display:inline-block">Contratado ✓</span>`
-          : `<button class="btn sm" style="margin-top:6px" onclick="contratar('${s.id}')">Contratar por ${eurP(s.precio)}</button>`}</div>`;
-    }).join("")}${hyp(NOTA)}</div>`;
-}
-function marketplaceCard() {
-  return `<div class="card"><h3>🔧 Presupuestos de gremios</h3><span class="tag free">Gratis para la comunidad</span>
-    <div class="muted" style="margin-top:6px">Desde cualquier incidencia, el presidente puede solicitar ${VECINDA_CONFIG.marketplace.presupuestosPorSolicitud} presupuestos homologados. Servicio gratuito para la comunidad: lo financian los proveedores homologados.</div></div>`;
-}
 function renderPlanesPublico() {
   $("main").innerHTML = `<button class="link" onclick="verPlanes=false;render()">← Volver</button>
     <div class="hero" style="padding-top:6px"><h2>Planes y precios</h2>
     <p class="muted">Paga la comunidad, no los vecinos. Cada vecino usa Vecinda gratis.</p></div>
-    ${planesCards()}${calcCard()}${serviciosCard(false)}${marketplaceCard()}`;
+    ${planesCards()}${calcCard()}`;
 }
 function plan() {
-  const p = S.comunidad.plan, hist = S.servicios.slice().reverse();
+  const p = S.comunidad.plan;
   return `<div class="card"><h3>Tu plan</h3>
       ${p.estado === "suscrita" ? `<div class="row"><span>Suscripción ${p.ciclo}</span><span class="tag ok">Activa desde ${p.desde}</span></div>`
         : `<div class="row"><span>Plan Base</span><span class="tag free">Gratis</span></div>`}
       <div class="muted">Los cargos los paga la comunidad y se publican en Cuentas, visibles para todos los vecinos. Los vecinos no pagan nada.</div></div>
-    ${calcCard()}${serviciosCard(true)}
-    ${hist.length ? `<div class="card"><h3>Servicios contratados</h3>${hist.map(h => {
-      const s = VECINDA_CONFIG.servicios.find(x => x.id === h.servicio);
-      return `<div class="row"><div>${esc(s.nombre)}${h.detalle ? `<div class="muted">Vivienda ${esc(h.detalle)} · solo visible para presidencia</div>` : ""}<div class="muted">${h.fecha}</div></div><b>${eurP(h.importe)}</b></div>`;
-    }).join("")}</div>` : ""}
-    ${marketplaceCard()}`;
+    ${calcCard()}`;
 }
 function contratarSuscripcion() {
   const t = VECINDA_CONFIG.suscripcion.tramos[calcT], r = resumenPrecio(t.hasta, calcCiclo);
@@ -427,26 +463,6 @@ function cancelarSuscripcion() {
   if (!confirm("¿Volver al Plan Base gratuito?")) return;
   S.comunidad.plan = {estado:"base", ciclo:null, desde:null}; save(); render();
 }
-function contratar(id) {
-  const s = VECINDA_CONFIG.servicios.find(x => x.id === id);
-  if (!s || !isPres()) return;
-  let detalle = "";
-  if (id === "morosos") { detalle = (prompt("Vivienda con la deuda (no se mostrará a los vecinos):") || "").trim(); if (!detalle) return; }
-  if (!confirm(`Se cargarán ${eurP(s.precio)} a la cuenta de la comunidad por «${s.nombre}».\n\n¿Confirmas que la comunidad ha aprobado este gasto?`)) return;
-  S.servicios.push({id:nextId(S.servicios), servicio:id, detalle, importe:s.precio, fecha:today()});
-  S.gastos.push({id:nextId(S.gastos), concepto:`Vecinda · ${s.nombre}${id === "morosos" ? " (expediente)" : ""}`, importe:-s.precio, fecha:today()});
-  save(); render();
-}
-const hasJunta = () => S.servicios.some(x => x.servicio === "junta");
-function descargarActa(id) {
-  const v = S.votaciones.find(x => x.id === id);
-  const res = v.si > v.no ? "APROBADO" : v.si < v.no ? "RECHAZADO" : "EMPATE";
-  const txt = [`ACTA · ${S.comunidad.nombre}`, `Fecha: ${new Date().toLocaleDateString("es-ES")}`, "", `Punto: ${v.titulo}`, v.detalle, "",
-    `Votos a favor: ${v.si}`, `Votos en contra: ${v.no}`, `Resultado: ${res}`, "", "Generada por Vecinda (prototipo, sin validez legal)."].join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain"})); a.download = "acta.txt"; a.click();
-}
-
 function resetDemo() { if (confirm("¿Borrar todos los datos de la demo?")) { S = seed(); save(); render(); } }
 
 function cuentas() {
@@ -460,11 +476,11 @@ function cuentas() {
     ${S.gastos.slice().reverse().map(g=>{
       const js = g.justificantes || [];
       return `<div class="row"><div>${esc(g.concepto)}<div class="muted">${g.fecha}${g.incidencia ? " · aprobado por votación" : ""}</div>
-        ${js.map(j=>`<div class="muted">📎 <a href="${j.data}" download="${esc(j.nombre)}">${esc(j.nombre)}</a></div>`).join("")}
+        ${js.map(j=>`<div class="muted"><a href="${j.data}" download="${esc(j.nombre)}">${esc(j.nombre)}</a></div>`).join("")}
         ${g.importe<0 && !js.length ? `<div class="muted">Sin justificante</div>` : ""}
-        ${isPres() && g.importe<0 ? `<label class="btn sec sm" style="display:inline-block;margin-top:4px">📎 Adjuntar justificante<input type="file" accept="image/*,application/pdf" hidden onchange="adjuntar(${g.id},this)"></label>` : ""}</div>
+        ${isPres() && g.importe<0 ? `<label class="btn sec sm" style="display:inline-block;margin-top:4px">Adjuntar justificante<input type="file" accept="image/*,application/pdf" hidden onchange="adjuntar(${g.id},this)"></label>` : ""}</div>
         <div style="text-align:right"><b class="${g.importe>=0?"pos":"neg"}">${eur(g.importe)}</b>
-        ${isPres() && !g.inicial ? `<div><button class="btn sec sm" style="margin-top:4px" onclick="delGasto(${g.id})">🗑️ Eliminar</button></div>` : ""}</div></div>`;}).join("")}</div>
+        ${isPres() && !g.inicial ? `<div><button class="btn sec sm" style="margin-top:4px" onclick="delGasto(${g.id})">Eliminar</button></div>` : ""}</div></div>`;}).join("")}</div>
   ${isPres() ? `<div class="card"><h3>Añadir movimiento</h3>
     <label>Concepto</label><input id="g_c">
     <label>Importe (negativo = gasto)</label><input id="g_i" type="number" step="0.01" placeholder="-150">
@@ -512,21 +528,12 @@ function incidencias() {
     <input id="i_t" placeholder="Ej.: Gotera en el garaje"><button class="btn" onclick="addInc()">Enviar</button></div>
   ${S.incidencias.map(i=>`<div class="card"><div class="row" style="border:0"><b>${esc(i.titulo)}</b><span class="tag ${cls[i.estado]}">${i.estado}</span></div>
     <div class="muted">${esc(i.por)} · ${i.fecha}</div>
-    ${i.presupuestos ? `<div class="tag" style="margin-top:6px;display:inline-block">🔧 ${i.presupuestos.n} presupuestos solicitados · ${i.presupuestos.fecha}</div>` : ""}
-    ${isPres() && !i.presupuestos && i.estado !== "Resuelta" ? `<div class="actions"><button class="btn sm" onclick="pedirPresupuestos(${i.id})">Solicitar ${VECINDA_CONFIG.marketplace.presupuestosPorSolicitud} presupuestos homologados</button></div>
-      <div class="muted" style="margin-top:4px">Servicio gratuito para la comunidad — financiado por proveedores homologados.</div>` : ""}
     ${presupuestosHTML(i)}
     ${canOps() ? `<div class="actions">${["Abierta","En curso","Resuelta"].filter(e=>e!==i.estado).map(e=>`<button class="btn sec sm" onclick="setInc(${i.id},'${e}')">→ ${e}</button>`).join("")}</div>` : ""}</div>`).join("")}`;
 }
 function addInc() {
   const t = $("i_t").value.trim(); if (!t) return;
   S.incidencias.unshift({id:nextId(S.incidencias), titulo:t, por:S.user.vivienda + (isInq() ? " (inquilino)" : ""), estado:"Abierta", fecha:today()}); save(); render();
-}
-function pedirPresupuestos(id) {
-  const i = S.incidencias.find(x => x.id === id), n = VECINDA_CONFIG.marketplace.presupuestosPorSolicitud;
-  if (!i || !isPres() || i.presupuestos) return;
-  if (!confirm(`Se pedirán ${n} presupuestos a gremios homologados.\nServicio gratuito para la comunidad — financiado por proveedores homologados.\nSolo se comparte la descripción de la avería, sin datos de vecinos.\n\n¿Solicitar?`)) return;
-  i.presupuestos = {n, fecha:today()}; save(); render();
 }
 // Presupuestos: el presidente los pide fuera, los publica aquí, los vecinos votan y al cerrar se crea el gasto
 function presupuestosHTML(i) {
@@ -546,7 +553,7 @@ function presupuestosHTML(i) {
       <div class="actions"><button class="btn sec sm" onclick="addOferta(${i.id})">Publicar presupuesto</button>
       ${of.length >= 2 ? `<button class="btn sm" onclick="abrirVotoPres(${i.id})">Abrir votación a los vecinos</button>` : ""}</div>
       <div class="muted">Pide los presupuestos fuera de Vecinda y publícalos aquí (mínimo 2 para votar).</div>`;
-  return `<div style="margin-top:10px"><b>💶 Presupuestos</b>${lista}${pie}</div>`;
+  return `<div style="margin-top:10px"><b>Presupuestos</b>${lista}${pie}</div>`;
 }
 function addOferta(id) {
   const i = S.incidencias.find(x => x.id === id); if (!isPres() || !i || i.votacion) return;
@@ -586,24 +593,22 @@ function votar() {
   return `${isPres() ? `<div class="card"><h3>Nueva votación</h3>
     <label>Propuesta</label><input id="v_t"><label>Detalle (coste, plazos…)</label><textarea id="v_d" rows="2"></textarea>
     <div class="check"><input type="checkbox" id="v_inq"><span>Abrir esta votación a inquilinos</span></div>
-    ${hasJunta() ? `<div class="check"><input type="checkbox" id="v_junta"><span>Es una Junta General (voto certificado y acta automática)</span></div>`
-      : `<div class="muted" style="margin-bottom:10px">Estas votaciones son simples y gratuitas. Para una Junta General con voto certificado y acta automática: <button class="link" onclick="go('plan')">Pack Junta General Online (${eurP(VECINDA_CONFIG.servicios.find(s => s.id === "junta").precio)})</button></div>`}
     <div class="hyp" style="margin:-4px 0 10px">Hipótesis: si se abre, los inquilinos votan aparte de su propietario y el resultado es solo orientativo. Según la Ley de Propiedad Horizontal, en las juntas solo votan propietarios (por verificar).</div>
     <button class="btn" onclick="addVoto()">Abrir votación</button></div>` : ""}
   ${S.votaciones.map(v=>{
     const tot = v.si+v.no, p = tot ? Math.round(v.si/tot*100) : 0, ya = v.votado.includes(voterKey());
-    return `<div class="card"><h3>${esc(v.titulo)} ${v.junta ? `<span class="tag ok">Junta General</span>` : ""} ${v.abiertaInq ? `<span class="tag">Abierta a inquilinos</span>` : ""}</h3><div class="muted">${esc(v.detalle)}</div>
+    return `<div class="card"><h3>${esc(v.titulo)} ${v.abiertaInq ? `<span class="tag">Abierta a inquilinos</span>` : ""}</h3><div class="muted">${esc(v.detalle)}</div>
       <div class="bar"><i class="yes" style="width:${tot?v.si/tot*100:0}%"></i><i class="no" style="width:${tot?v.no/tot*100:0}%"></i></div>
-      <div class="muted">${v.si} a favor · ${v.no} en contra · ${v.abiertaInq ? tot + " votos" : "participación " + tot + "/" + S.comunidad.viviendas + " viviendas"} (${p}% sí)</div>
+      <div class="muted">${v.si} a favor · ${v.no} en contra · ${v.abiertaInq ? tot + " votos" : "participación: " + tot + " viviendas"} (${p}% sí)</div>
       ${!canVoteOn(v) ? `<div class="tag" style="margin-top:8px;display:inline-block">Solo lectura: ${isInq() ? "esta votación no está abierta a inquilinos" : "el conserje no vota"}</div>` : ya ? `<div class="tag ok" style="margin-top:8px;display:inline-block">Ya has votado (1 voto por vivienda)</div>`
-           : `<div class="actions"><button class="btn sm" onclick="vote(${v.id},'si')">👍 A favor</button><button class="btn sec sm" onclick="vote(${v.id},'no')">👎 En contra</button></div>`}
-      ${isPres() && v.junta ? `<div class="actions"><button class="btn sec sm" onclick="descargarActa(${v.id})">📄 Generar acta</button></div>` : ""}</div>`;
+           : `<div class="actions"><button class="btn sm" onclick="vote(${v.id},'si')">A favor</button><button class="btn sec sm" onclick="vote(${v.id},'no')">En contra</button></div>`}
+      </div>`;
   }).join("")}
   <p class="muted">Aviso: la validez legal de una votación online según la Ley de Propiedad Horizontal está por verificar.</p>`;
 }
 function addVoto() {
   const t = $("v_t").value.trim(); if (!t) return alert("Escribe la propuesta.");
-  S.votaciones.unshift({id:nextId(S.votaciones), titulo:t, detalle:$("v_d").value.trim(), si:0, no:0, votado:[], abiertaInq:$("v_inq").checked, junta:!!($("v_junta") && $("v_junta").checked && hasJunta())}); save(); render();
+  S.votaciones.unshift({id:nextId(S.votaciones), titulo:t, detalle:$("v_d").value.trim(), si:0, no:0, votado:[], abiertaInq:$("v_inq").checked}); save(); render();
 }
 function vote(id, o) {
   const v = S.votaciones.find(x=>x.id===id);

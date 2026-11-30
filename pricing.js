@@ -1,11 +1,11 @@
-/* Vecinda · configuración centralizada de precios y servicios.
+/* Vecinda · configuración centralizada de precios.
    Única fuente de verdad: ningún otro archivo debe contener cifras de precio.
    TODAS las tarifas son hipótesis orientativas (práctica académica / MVP), sin validar con presidentes reales. */
 
 const VECINDA_CONFIG = Object.freeze({
   notaValidacion: "Tarifa orientativa, sujeta a validación.",
 
-  // Modelo 1 · Suscripción escalonada por tamaño de finca. La paga la comunidad, nunca el vecino.
+  // Suscripción por rangos según el tamaño de la finca. La paga la comunidad, nunca el vecino.
   suscripcion: Object.freeze({
     // Cuota fija mensual por rango de nº de viviendas. Cada rango sale más barato por vivienda que el anterior
     // (medido con el rango completo: cuotaMensual / hasta). El último tramo debe terminar en maxViviendas.
@@ -22,23 +22,6 @@ const VECINDA_CONFIG = Object.freeze({
     rangoObjetivo: Object.freeze([20, 80]),
     minViviendas: 1,
     maxViviendas: 500,
-  }),
-
-  // Modelo 2 · Servicios a la carta, contratados por el presidente con cargo a la comunidad.
-  servicios: Object.freeze([
-    Object.freeze({ id: "junta", icono: "🗳️", nombre: "Pack Junta General Online", precio: 45, unidad: "pago único",
-      descripcion: "Convocatoria legal, voto telemático certificado, control de coeficientes y acta automática según la LPH." }),
-    Object.freeze({ id: "morosos", icono: "⚖️", nombre: "Reclamación de morosos", precio: 25, unidad: "por expediente",
-      descripcion: "Certificado de deuda y envío de burofax legal integrado." }),
-    Object.freeze({ id: "onboarding", icono: "🚀", nombre: "Puesta en marcha asistida", precio: 60, unidad: "pago único",
-      descripcion: "Digitalización de estatutos, carga de censo y configuración inicial en 24 h." }),
-  ]),
-
-  // Modelo 3 · Marketplace de gremios (B2B2C): gratis para la comunidad, lo financian los proveedores.
-  marketplace: Object.freeze({
-    presupuestosPorSolicitud: 3,
-    costeParaComunidad: 0,
-    comisionObraCerrada: Object.freeze([0.05, 0.08]),   // 5 %-8 % sobre obra cerrada (fase de expansión)
   }),
 });
 
