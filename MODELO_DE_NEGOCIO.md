@@ -30,10 +30,7 @@ Rango objetivo: 20–80 viviendas. Momento de venta: tras la Junta Ordinaria.
 - Monetización (fase de expansión, meses 5-6): *pay-per-lead* o **comisión del 5 %-8 %** sobre obra cerrada.
 - Pendiente de validar: captación de proveedores, homologación, conflicto de interés percibido.
 
-## Qué está simulado en el prototipo
+## Qué no está simulado en el prototipo
 - No hay cobros reales ni servidor: contratar solo añade un cargo en *Cuentas*.
-- El reparto de funciones Plan Base vs. Suscripción **no se aplica** en la app.
-- Pack Junta: simula la opción de Junta y descarga un acta `.txt` sin validez legal. No hay control de coeficientes ni voto certificado.
-- Morosos: solo registra el expediente; no genera certificado ni burofax.
 - Presupuestos: solo registra la solicitud; no hay proveedores ni respuestas.
 - Por verificar: validez legal de la votación online y de las actas según la LPH; texto RGPD.
