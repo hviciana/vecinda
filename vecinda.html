@@ -101,7 +101,7 @@ const hyp = t => `<div class="hyp">${t}</div>`;
 
 const seed = () => ({
   user:null, tab:"inicio",
-  comunidad:{ nombre:"Comunidad C/ Ejemplo 12", ciudad:"Madrid", tramo:1, plan:{estado:"base", ciclo:null, desde:null} },
+  comunidad:{ nombre:"Comunidad C/ Ejemplo 12", ciudad:"Madrid", tramo:1, plan:{estado:"ninguna", ciclo:null, desde:null} },
   viviendas:{},     // por vivienda: titular, cuota, deuda, historial de titulares
   traspasos:[],     // ventas / transmisiones de vivienda
   gastos:[
@@ -110,26 +110,18 @@ const seed = () => ({
     {id:3, concepto:"Luz de zonas comunes", importe:-96.4, fecha:"10 nov"},
     {id:4, concepto:"Cuotas de noviembre (36 de 40 pagadas)", importe:1980, fecha:"12 nov"},
   ],
-  avisos:[
-    {id:1, titulo:"Corte de agua el jueves", texto:"De 10:00 a 13:00 por revisión de la bajante.", fecha:"14 nov"},
-    {id:2, titulo:"Junta ordinaria", texto:"Votación online abierta hasta el domingo (ver pestaña Votar).", fecha:"12 nov"},
-  ],
-  incidencias:[
-    {id:1, titulo:"Luz del portal parpadea", por:"3ºB", estado:"Abierta", fecha:"13 nov"},
-    {id:2, titulo:"Puerta del garaje atascada", por:"1ºA", estado:"En curso", fecha:"09 nov"},
-  ],
+  avisos:[],
+  incidencias:[],
   invitaciones:[
     {codigo:"INQ-2048", vivienda:"3ºB", propietario:"Luis (demo)", inquilino:null},
   ],
-  votaciones:[
-    {id:1, titulo:"Cambiar luces del portal a LED", detalle:"Presupuesto: 1.200 €. Ahorro estimado: 25 €/mes.", si:14, no:5, votado:[]},
-  ],
+  votaciones:[],
 });
 let S; try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { S = seed(); }
 S.invitaciones = S.invitaciones || seed().invitaciones;                 // datos guardados antes de este cambio
 if (S.user && S.user.rol === "vecino") S.user.rol = "propietario";      // migración del rol antiguo
 if (S.comunidad.tramo == null) S.comunidad.tramo = indiceTramo(S.comunidad.viviendas || 40);   // datos guardados con nº exacto de viviendas
-S.comunidad.plan = S.comunidad.plan || seed().comunidad.plan;           // datos guardados antes de los modelos de negocio
+S.comunidad.plan = S.comunidad.plan || seed().comunidad.plan;           // datos guardados antes de las suscripciones
 S.viviendas = S.viviendas || {};
 S.traspasos = S.traspasos || [];
 const same = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
@@ -142,8 +134,7 @@ const isPres = () => S.user && S.user.rol === "presidente";
 const isConserje = () => S.user && S.user.rol === "conserje";
 const canOps = () => isPres() || isConserje();   // avisos e incidencias
 const isInq = () => S.user && S.user.rol === "inquilino";
-const voterKey = () => S.user.vivienda + (isInq() ? " (inq)" : "");
-const canVoteOn = v => canVote() || (isInq() && !!v.abiertaInq);   // el inquilino solo vota si el presidente abre la votación a inquilinos
+const voterKey = () => S.user.vivienda;
 const canVote = () => isPres() || (S.user && S.user.rol === "propietario");   // el inquilino y el conserje no votan
 const rolLabel = () => isPres() ? "Presidente" : isConserje() ? "Conserje" : (isInq() ? "Inquilino " : "Propietario ") + S.user.vivienda;
 const nextId = a => a.reduce((m,x)=>Math.max(m,x.id),0)+1;
@@ -231,15 +222,16 @@ function renderWelcome() {
       <label>Nombre de la comunidad</label><input id="f_com" value="${esc(S.comunidad.nombre)}">
       <label>Tamaño de la comunidad</label><select id="f_nv" onchange="upd()">${VECINDA_CONFIG.suscripcion.tramos.map((t, i) => `<option value="${i}" ${i === S.comunidad.tramo ? "selected" : ""}>${tramoLabel(t)}</option>`).join("")}</select>
       <label>Saldo actual de la cuenta de la comunidad (€)</label><input id="f_saldo" type="number" step="0.01" placeholder="0">
-      <div class="card" style="background:var(--soft);box-shadow:none"><div class="muted">Suscripción opcional · la paga la comunidad</div><div id="pp">${precioResumenHTML(S.comunidad.tramo)}</div>
-      <div class="muted" style="margin-top:6px">Empiezas con el Plan Base gratuito. Los vecinos nunca pagan.</div>${hyp(NOTA)}</div>
+      <div class="card" style="background:var(--soft);box-shadow:none"><div class="muted">Suscripción opcional · la paga la comunidad</div><label>Suscripción</label><select id="f_ciclo" onchange="upd()"><option value="">Sin suscripción por ahora</option><option value="mensual">Mensual</option><option value="anual">Anual · ${VECINDA_CONFIG.suscripcion.mesesGratisAnual} meses gratis</option></select>
+      <div id="pp">${precioResumenHTML(S.comunidad.tramo, "mensual")}</div>
+      <div class="muted" style="margin-top:6px">Los vecinos nunca pagan.</div>${hyp(NOTA)}</div>
     `}
     <div class="check"><input type="checkbox" id="f_rgpd"><span>Acepto el tratamiento de mis datos para gestionar la comunidad (RGPD). <i>Texto legal pendiente de revisar.</i></span></div>
     <button class="btn" onclick="enter()">${crear ? "Crear comunidad (≈5 min)" : "Entrar"}</button>
   </div>`;
 }
-function upd() { $("pp").innerHTML = precioResumenHTML(+$("f_nv").value); }
-const precioResumenHTML = i => { const r = resumenPrecio(VECINDA_CONFIG.suscripcion.tramos[i].hasta); return `<div class="price">${eurP(r.mensual)}/mes</div><div class="muted">≈ ${eurP(r.porVivienda)} por vivienda al mes con el rango completo (cuota fija por rango)</div>`; };
+function upd() { $("pp").innerHTML = precioResumenHTML(+$("f_nv").value, $("f_ciclo").value || "mensual"); }
+const precioResumenHTML = (i, ciclo) => { const r = resumenPrecio(VECINDA_CONFIG.suscripcion.tramos[i].hasta, ciclo); return `<div class="price">${eurP(r.totalPeriodo)}/${r.ciclo === "anual" ? "año" : "mes"}</div><div class="muted">≈ ${eurP(r.porVivienda)} por vivienda al mes con el rango completo (cuota fija por rango)${r.ciclo === "anual" ? ` · ahorras ${eurP(r.ahorroAnual)} al año` : ""}</div>`; };
 function enter() {
   const nombre = $("f_nombre").value.trim();
   if (!nombre) return alert("Escribe tu nombre.");
@@ -268,6 +260,13 @@ function enter() {
     const s0 = parseFloat($("f_saldo").value);
     if (isNaN(s0)) return alert("Indica el saldo actual de la cuenta de la comunidad (0 si está vacía).");
     S.gastos = [{id:1, concepto:"Saldo inicial", importe:s0, fecha:today(), inicial:true}];   // la contabilidad arranca desde este saldo
+    S.avisos = []; S.incidencias = []; S.votaciones = [];
+    const ciclo = $("f_ciclo").value, t = VECINDA_CONFIG.suscripcion.tramos[S.comunidad.tramo];
+    if (ciclo) {
+      const r = resumenPrecio(t.hasta, ciclo);
+      S.comunidad.plan = {estado:"suscrita", ciclo:r.ciclo, desde:today(), tramo:S.comunidad.tramo};
+      S.gastos.push({id:2, concepto:`Suscripción Vecinda (${r.ciclo}, ${tramoLabel(t).toLowerCase()})`, importe:-r.totalPeriodo, fecha:today()});
+    } else S.comunidad.plan = {estado:"ninguna", ciclo:null, desde:null};
     S.user = {rol:"presidente", nombre, vivienda:"Presidencia"};
   }
   S.tab = "inicio"; pantalla = "inicio"; save(); render();
@@ -278,7 +277,7 @@ const saldo = () => S.gastos.reduce((s,g)=>s+g.importe, 0);
 
 function inicio() {
   const abiertas = S.incidencias.filter(i=>i.estado!=="Resuelta").length;
-  const pend = S.votaciones.filter(v=>canVoteOn(v) && !v.votado.includes(voterKey())).length;
+  const pend = S.votaciones.filter(v=>canVote() && v.estado !== "cerrada" && !v.votado.includes(voterKey())).length;
   return `
   <div class="card"><div class="muted">Hola, ${esc(S.user.nombre)}</div>
     <div class="muted" style="margin-top:8px">Saldo de la comunidad</div><div class="big ${saldo()>=0?"pos":"neg"}">${eur(saldo())}</div></div>
@@ -297,8 +296,7 @@ function planResumenCard() {
   return `<div class="card"><h3>Plan de la comunidad</h3>
     ${sus ? `<div class="row"><span>Suscripción ${p.ciclo}</span><b>${eurP(r.totalPeriodo)}/${r.ciclo === "anual" ? "año" : "mes"}</b></div>
       <div class="row"><span class="muted">${tramoLabel(t)}</span><span class="muted">≈ ${eurP(r.porVivienda)}/vivienda/mes</span></div>`
-    : `<div class="row"><span>Plan Base</span><span class="tag free">Gratis</span></div>
-      <div class="muted">Avisos, incidencias y comunicación sin coste.</div>`}
+    : `<div class="row"><span>Suscripción</span><span class="tag">Sin contratar</span></div>`}
     <button class="btn sec" style="margin-top:8px" onclick="go('plan')">Ver suscripción</button></div>`;
 }
 function invitesCard() {
@@ -419,7 +417,7 @@ function calcOut() {
     <div class="muted" style="margin-top:6px">Lo paga la comunidad, aprobado por presidente y vecinos. Ningún vecino paga por su cuenta.</div>
     ${comprar ? (actual ? `<div class="tag ok" style="margin-top:8px;display:inline-block">Este es tu plan actual</div>`
         : `<button class="btn" style="margin-top:10px" onclick="contratarSuscripcion()">${p.estado === "suscrita" ? "Cambiar suscripción" : "Contratar"} · ${tramoLabel(t)} · ${eurP(r.totalPeriodo)}/${per}</button>`)
-      + (p.estado === "suscrita" ? `<button class="link" onclick="cancelarSuscripcion()">Cancelar y volver al Plan Base gratuito</button>` : "") : ""}`;
+      + (p.estado === "suscrita" ? `<button class="link" onclick="cancelarSuscripcion()">Cancelar suscripción</button>` : "") : ""}`;
 }
 function calcSet(v) {
   calcT = Math.max(0, Math.min(VECINDA_CONFIG.suscripcion.tramos.length - 1, parseInt(v, 10) || 0));
@@ -429,14 +427,12 @@ function calcCic(c) { calcCiclo = c; render(); }
 
 function planesCards() {
   const c = VECINDA_CONFIG.suscripcion;
-  return `<div class="card"><div class="top" style="display:flex;justify-content:space-between"><h3>Plan Base</h3><span class="tag free">Gratis</span></div>
-      <div class="muted">Para toda comunidad y todos los vecinos: comunicación, tablón de avisos y reporte de incidencias, sin coste. Sin tarjeta.</div></div>
-    <div class="card"><h3>Suscripción de la comunidad</h3>
+  return `<div class="card"><h3>Suscripción de la comunidad</h3>
       <div class="price">desde ${eurP(c.tramos[0].cuotaMensual)}/mes</div>
       <div class="muted">Cuota fija según el rango de viviendas: cuanto mayor el rango, más barato sale cada vivienda. Pago anual: ${c.mesesGratisAnual} meses gratis.</div>
       ${c.tramos.map(t => `<div class="row"><span>${tramoLabel(t)}</span><div style="text-align:right"><b>${eurP(t.cuotaMensual)}/mes</b><div class="muted">≈ ${eurP(precioViviendaTramo(t))}/vivienda</div></div></div>`).join("")}
       <div class="muted" style="margin-top:6px">La contrata el presidente con el acuerdo de la comunidad. Los vecinos nunca pagan.</div>
-      ${hyp(NOTA + " Prototipo: el reparto de funciones entre Plan Base y Suscripción aún no se aplica en la app.")}</div>`;
+     ${hyp(NOTA)}</div>`;
 }
 function renderPlanesPublico() {
   $("main").innerHTML = `<button class="link" onclick="verPlanes=false;render()">← Volver</button>
@@ -448,7 +444,7 @@ function plan() {
   const p = S.comunidad.plan;
   return `<div class="card"><h3>Tu plan</h3>
       ${p.estado === "suscrita" ? `<div class="row"><span>Suscripción ${p.ciclo}</span><span class="tag ok">Activa desde ${p.desde}</span></div>`
-        : `<div class="row"><span>Plan Base</span><span class="tag free">Gratis</span></div>`}
+        : `<div class="row"><span>Suscripción</span><span class="tag">Sin contratar</span></div>`}
       <div class="muted">Los cargos los paga la comunidad y se publican en Cuentas, visibles para todos los vecinos. Los vecinos no pagan nada.</div></div>
     ${calcCard()}`;
 }
@@ -460,8 +456,8 @@ function contratarSuscripcion() {
   save(); render();
 }
 function cancelarSuscripcion() {
-  if (!confirm("¿Volver al Plan Base gratuito?")) return;
-  S.comunidad.plan = {estado:"base", ciclo:null, desde:null}; save(); render();
+  if (!confirm("¿Cancelar la suscripción?")) return;
+  S.comunidad.plan = {estado:"ninguna", ciclo:null, desde:null}; save(); render();
 }
 function resetDemo() { if (confirm("¿Borrar todos los datos de la demo?")) { S = seed(); save(); render(); } }
 
@@ -535,56 +531,30 @@ function addInc() {
   const t = $("i_t").value.trim(); if (!t) return;
   S.incidencias.unshift({id:nextId(S.incidencias), titulo:t, por:S.user.vivienda + (isInq() ? " (inquilino)" : ""), estado:"Abierta", fecha:today()}); save(); render();
 }
-// Presupuestos: el presidente los pide fuera, los publica aquí, los vecinos votan y al cerrar se crea el gasto
+// Presupuestos: el presidente los publica en la incidencia, se abre una votación automática y al cerrarla, si se aprueba, se crea el gasto
 function presupuestosHTML(i) {
-  const of = i.ofertas || [], resuelta = i.estado === "Resuelta", abierta = i.votacion === "abierta";
+  const of = i.ofertas || [], resuelta = i.estado === "Resuelta";
   if (!of.length && !(isPres() && !resuelta)) return "";
-  const ya = canVote() && of.some(o => o.votos.includes(voterKey()));
-  const lista = of.map(o => `<div class="row"><div>${esc(o.proveedor)} · <b>${eur(o.importe)}</b>
-      ${o.detalle ? `<div class="muted">${esc(o.detalle)}</div>` : ""}
-      ${i.votacion ? `<div class="muted">${o.votos.length} voto(s)</div>` : ""}</div>
-      ${i.ganador === o.id ? `<span class="tag ok">Elegido</span>` : abierta && canVote() && !ya ? `<button class="btn sm" onclick="votarPres(${i.id},${o.id})">Votar</button>` : ""}</div>`).join("");
-  let pie = "";
-  if (abierta) pie = `<div class="muted" style="margin-top:6px">Votación abierta · 1 voto por vivienda · ${ya ? "ya has votado" : canVote() ? "elige un presupuesto" : "solo votan los propietarios"}</div>`
-    + (isPres() ? `<div class="actions"><button class="btn sm" onclick="cerrarVotoPres(${i.id})">Cerrar votación y resolver</button></div>` : "");
-  else if (i.votacion === "cerrada") pie = `<div class="muted" style="margin-top:6px">Votación cerrada. El gasto se ha publicado en Cuentas.</div>`;
-  else if (isPres() && !resuelta) pie = `<label>Proveedor</label><input id="p_p${i.id}"><label>Importe (€)</label><input id="p_i${i.id}" type="number" step="0.01" min="0">
+  const lista = of.map(o => {
+    const v = S.votaciones.find(x => x.id === o.votacion);
+    const tag = !v ? "" : v.estado !== "cerrada" ? `<span class="tag warn">En votación</span>` : v.aprobada ? `<span class="tag ok">Aprobado</span>` : `<span class="tag">Rechazado</span>`;
+    return `<div class="row"><div>${esc(o.proveedor)} · <b>${eur(o.importe)}</b>${o.detalle ? `<div class="muted">${esc(o.detalle)}</div>` : ""}</div>${tag}</div>`;
+  }).join("");
+  const form = isPres() && !resuelta ? `<label>Proveedor</label><input id="p_p${i.id}"><label>Importe (€)</label><input id="p_i${i.id}" type="number" step="0.01" min="0">
       <label>Detalle (opcional)</label><input id="p_d${i.id}">
-      <div class="actions"><button class="btn sec sm" onclick="addOferta(${i.id})">Publicar presupuesto</button>
-      ${of.length >= 2 ? `<button class="btn sm" onclick="abrirVotoPres(${i.id})">Abrir votación a los vecinos</button>` : ""}</div>
-      <div class="muted">Pide los presupuestos fuera de Vecinda y publícalos aquí (mínimo 2 para votar).</div>`;
-  return `<div style="margin-top:10px"><b>Presupuestos</b>${lista}${pie}</div>`;
+      <div class="actions"><button class="btn sec sm" onclick="addOferta(${i.id})">Publicar presupuesto y abrir votación</button></div>
+      <div class="muted">Al publicarlo se abre una votación en la pestaña Votar. Ciérrala allí para llevar el gasto a Cuentas.</div>` : "";
+  return `<div style="margin-top:10px"><b>Presupuestos</b>${lista}${form}</div>`;
 }
 function addOferta(id) {
-  const i = S.incidencias.find(x => x.id === id); if (!isPres() || !i || i.votacion) return;
-  const p = $("p_p" + id).value.trim(), imp = parseFloat($("p_i" + id).value);
+  const i = S.incidencias.find(x => x.id === id); if (!isPres() || !i) return;
+  const p = $("p_p" + id).value.trim(), imp = parseFloat($("p_i" + id).value), det = $("p_d" + id).value.trim();
   if (!p || isNaN(imp) || imp <= 0) return alert("Indica proveedor e importe.");
+  const vid = nextId(S.votaciones);
+  S.votaciones.unshift({id:vid, titulo:`Presupuesto: ${i.titulo} · ${p}`, detalle:`${p} · ${eur(imp)}${det ? ". " + det : ""}`, si:0, no:0, votado:[], estado:"abierta", tipo:"presupuesto", incidencia:i.id, proveedor:p, importe:imp});
   i.ofertas = i.ofertas || [];
-  i.ofertas.push({id:nextId(i.ofertas), proveedor:p, importe:imp, detalle:$("p_d" + id).value.trim(), votos:[]});
+  i.ofertas.push({id:nextId(i.ofertas), proveedor:p, importe:imp, detalle:det, votacion:vid});
   if (i.estado === "Abierta") i.estado = "En curso";
-  save(); render();
-}
-function abrirVotoPres(id) {
-  const i = S.incidencias.find(x => x.id === id);
-  if (!isPres() || !i || i.votacion || (i.ofertas || []).length < 2) return;
-  if (!confirm("Se abrirá la votación entre los vecinos. Ya no se podrán añadir más presupuestos.\n\n¿Continuar?")) return;
-  i.votacion = "abierta"; save(); render();
-}
-function votarPres(id, oid) {
-  const i = S.incidencias.find(x => x.id === id);
-  if (!i || i.votacion !== "abierta" || !canVote() || i.ofertas.some(o => o.votos.includes(voterKey()))) return;
-  i.ofertas.find(o => o.id === oid).votos.push(voterKey()); save(); render();
-}
-function cerrarVotoPres(id) {
-  const i = S.incidencias.find(x => x.id === id);
-  if (!isPres() || !i || i.votacion !== "abierta") return;
-  const max = Math.max(...i.ofertas.map(o => o.votos.length)), top = i.ofertas.filter(o => o.votos.length === max);
-  if (!max) return alert("Todavía no hay votos.");
-  if (top.length > 1) return alert("Hay empate entre " + top.map(o => o.proveedor).join(" y ") + ". Espera a más votos para desempatar.");
-  const g = top[0];
-  if (!confirm(`Gana «${g.proveedor}» (${eur(g.importe)}) con ${max} voto(s).\nSe resolverá la incidencia y se publicará el gasto en Cuentas.\n\n¿Confirmas?`)) return;
-  i.votacion = "cerrada"; i.ganador = g.id; i.estado = "Resuelta";
-  S.gastos.push({id:nextId(S.gastos), concepto:`${i.titulo} · ${g.proveedor}`, importe:-g.importe, fecha:today(), incidencia:i.id, justificantes:[]});
   save(); render();
 }
 function setInc(id, e) { S.incidencias.find(i=>i.id===id).estado = e; save(); render(); }
@@ -592,28 +562,41 @@ function setInc(id, e) { S.incidencias.find(i=>i.id===id).estado = e; save(); re
 function votar() {
   return `${isPres() ? `<div class="card"><h3>Nueva votación</h3>
     <label>Propuesta</label><input id="v_t"><label>Detalle (coste, plazos…)</label><textarea id="v_d" rows="2"></textarea>
-    <div class="check"><input type="checkbox" id="v_inq"><span>Abrir esta votación a inquilinos</span></div>
-    <div class="hyp" style="margin:-4px 0 10px">Hipótesis: si se abre, los inquilinos votan aparte de su propietario y el resultado es solo orientativo. Según la Ley de Propiedad Horizontal, en las juntas solo votan propietarios (por verificar).</div>
     <button class="btn" onclick="addVoto()">Abrir votación</button></div>` : ""}
   ${S.votaciones.map(v=>{
-    const tot = v.si+v.no, p = tot ? Math.round(v.si/tot*100) : 0, ya = v.votado.includes(voterKey());
-    return `<div class="card"><h3>${esc(v.titulo)} ${v.abiertaInq ? `<span class="tag">Abierta a inquilinos</span>` : ""}</h3><div class="muted">${esc(v.detalle)}</div>
+    const tot = v.si+v.no, p = tot ? Math.round(v.si/tot*100) : 0, ya = v.votado.includes(voterKey()), cerrada = v.estado === "cerrada";
+    return `<div class="card"><h3>${esc(v.titulo)} ${cerrada ? (v.tipo === "presupuesto" ? (v.aprobada ? `<span class="tag ok">Aprobado</span>` : `<span class="tag">Rechazado</span>`) : `<span class="tag">Cerrada</span>`) : ""}</h3><div class="muted">${esc(v.detalle)}</div>
       <div class="bar"><i class="yes" style="width:${tot?v.si/tot*100:0}%"></i><i class="no" style="width:${tot?v.no/tot*100:0}%"></i></div>
-      <div class="muted">${v.si} a favor · ${v.no} en contra · ${v.abiertaInq ? tot + " votos" : "participación: " + tot + " viviendas"} (${p}% sí)</div>
-      ${!canVoteOn(v) ? `<div class="tag" style="margin-top:8px;display:inline-block">Solo lectura: ${isInq() ? "esta votación no está abierta a inquilinos" : "el conserje no vota"}</div>` : ya ? `<div class="tag ok" style="margin-top:8px;display:inline-block">Ya has votado (1 voto por vivienda)</div>`
+      <div class="muted">${v.si} a favor · ${v.no} en contra · participación: ${tot} viviendas (${p}% sí)</div>
+      ${cerrada ? (v.aprobada && v.tipo === "presupuesto" ? `<div class="muted" style="margin-top:6px">El gasto de ${eur(v.importe)} se ha publicado en Cuentas.</div>` : "")
+        : !canVote() ? `<div class="tag" style="margin-top:8px;display:inline-block">Solo lectura: el conserje no vota</div>` : ya ? `<div class="tag ok" style="margin-top:8px;display:inline-block">Ya has votado (1 voto por vivienda)</div>`
            : `<div class="actions"><button class="btn sm" onclick="vote(${v.id},'si')">A favor</button><button class="btn sec sm" onclick="vote(${v.id},'no')">En contra</button></div>`}
+      ${isPres() && !cerrada ? `<div class="actions"><button class="btn sec sm" onclick="cerrarVoto(${v.id})">Cerrar votación${v.tipo === "presupuesto" ? " y aplicar a Cuentas" : ""}</button></div>` : ""}
       </div>`;
   }).join("")}
   <p class="muted">Aviso: la validez legal de una votación online según la Ley de Propiedad Horizontal está por verificar.</p>`;
 }
 function addVoto() {
   const t = $("v_t").value.trim(); if (!t) return alert("Escribe la propuesta.");
-  S.votaciones.unshift({id:nextId(S.votaciones), titulo:t, detalle:$("v_d").value.trim(), si:0, no:0, votado:[], abiertaInq:$("v_inq").checked}); save(); render();
+  S.votaciones.unshift({id:nextId(S.votaciones), titulo:t, detalle:$("v_d").value.trim(), si:0, no:0, votado:[], estado:"abierta"}); save(); render();
 }
 function vote(id, o) {
   const v = S.votaciones.find(x=>x.id===id);
-  if (!canVoteOn(v) || v.votado.includes(voterKey())) return;
+  if (!canVote() || v.estado === "cerrada" || v.votado.includes(voterKey())) return;
   v[o]++; v.votado.push(voterKey()); save(); render();
+}
+function cerrarVoto(id) {
+  const v = S.votaciones.find(x => x.id === id);
+  if (!isPres() || !v || v.estado === "cerrada") return;
+  const aprobada = v.si > v.no;
+  if (v.tipo === "presupuesto") {
+    if (!confirm(aprobada ? `Se aprueba «${v.proveedor}» (${eur(v.importe)}) con ${v.si} a favor y ${v.no} en contra.\nSe publicará el gasto en Cuentas.\n\n¿Cerrar la votación?`
+      : `El presupuesto no alcanza mayoría (${v.si} a favor, ${v.no} en contra) y no se aplicará a Cuentas.\n\n¿Cerrar la votación?`)) return;
+    if (aprobada) {
+      S.gastos.push({id:nextId(S.gastos), concepto:v.titulo.replace(/^Presupuesto: /, ""), importe:-v.importe, fecha:today(), incidencia:v.incidencia, justificantes:[]});
+    }
+  } else if (!confirm("¿Cerrar la votación? Ya no se podrá votar.")) return;
+  v.estado = "cerrada"; v.aprobada = aprobada; save(); render();
 }
 
 render();
