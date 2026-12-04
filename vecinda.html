@@ -186,7 +186,7 @@ function renderWelcome() {
       <button class="btn ghost" onclick="irPortal('crear','crear')">Crear comunidad</button>
     </div>
     <ul class="trust">
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>Cuentas a la vista.</b> Cada gasto con su justificante, visible para todos los vecinos.</span></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>Cuentas a la vista.</b> Cada gasto con su justificante, visible para todos los propietarios.</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>Decisiones con voto.</b> Los presupuestos se votan, un voto por vivienda.</span></li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><b>Los vecinos nunca pagan.</b> La cuenta de vecino es gratuita.</span></li>
     </ul>
@@ -217,14 +217,18 @@ function renderWelcome() {
       <label>Código de tu comunidad</label><input id="f_cod" value="VEC-4821">
     ` : mode==="presidente" ? `
       <label>Código de tu comunidad</label><input id="f_cod" value="VEC-4821">
-      <div class="hyp">Entras en tu comunidad ya creada, sin modificar sus datos. Para una comunidad nueva, vuelve y pulsa «Crear comunidad».</div>
     ` : `
       <label>Nombre de la comunidad</label><input id="f_com" value="${esc(S.comunidad.nombre)}">
       <label>Tamaño de la comunidad</label><select id="f_nv" onchange="upd()">${VECINDA_CONFIG.suscripcion.tramos.map((t, i) => `<option value="${i}" ${i === S.comunidad.tramo ? "selected" : ""}>${tramoLabel(t)}</option>`).join("")}</select>
       <label>Saldo actual de la cuenta de la comunidad (€)</label><input id="f_saldo" type="number" step="0.01" placeholder="0">
+<<<<<<< HEAD
       <div class="card" style="background:var(--soft);box-shadow:none"><div class="muted">Suscripción opcional · la paga la comunidad</div><label>Suscripción</label><select id="f_ciclo" onchange="upd()"><option value="">Sin suscripción por ahora</option><option value="mensual">Mensual</option><option value="anual">Anual · ${VECINDA_CONFIG.suscripcion.mesesGratisAnual} meses gratis</option></select>
       <div id="pp">${precioResumenHTML(S.comunidad.tramo, "mensual")}</div>
       <div class="muted" style="margin-top:6px">Los vecinos nunca pagan.</div>${hyp(NOTA)}</div>
+=======
+      <div class="card" style="background:var(--soft);box-shadow:none"><div class="muted">Suscripción · la paga la comunidad</div><div id="pp">${precioResumenHTML(S.comunidad.tramo)}</div>
+      ${hyp(NOTA)}</div>
+>>>>>>> c6456778d8c2c60b9c74c07c4e7831cfa341e50e
     `}
     <div class="check"><input type="checkbox" id="f_rgpd"><span>Acepto el tratamiento de mis datos para gestionar la comunidad (RGPD). <i>Texto legal pendiente de revisar.</i></span></div>
     <button class="btn" onclick="enter()">${crear ? "Crear comunidad (≈5 min)" : "Entrar"}</button>
@@ -394,7 +398,7 @@ const tramoLabel = t => t.desde === 1 ? `Hasta ${t.hasta} viviendas` : t.hasta >
 function calcCard() {
   const cfg = VECINDA_CONFIG.suscripcion;
   if (calcT === null) calcT = S.comunidad.tramo;
-  return `<div class="card"><h3>Calculadora de cuota</h3>
+  return `<div class="card" style="margin-top: 20px"><h3>Calculadora de cuota</h3>
     <label>Rango de viviendas de la comunidad</label>
     <select id="c_tr" onchange="calcSet(this.value)">${cfg.tramos.map((t, i) => `<option value="${i}" ${i === calcT ? "selected" : ""}>${tramoLabel(t)} · ${eurP(t.cuotaMensual)}/mes</option>`).join("")}</select>
     <div class="seg">
@@ -430,9 +434,13 @@ function planesCards() {
   return `<div class="card"><h3>Suscripción de la comunidad</h3>
       <div class="price">desde ${eurP(c.tramos[0].cuotaMensual)}/mes</div>
       <div class="muted">Cuota fija según el rango de viviendas: cuanto mayor el rango, más barato sale cada vivienda. Pago anual: ${c.mesesGratisAnual} meses gratis.</div>
+<<<<<<< HEAD
       ${c.tramos.map(t => `<div class="row"><span>${tramoLabel(t)}</span><div style="text-align:right"><b>${eurP(t.cuotaMensual)}/mes</b><div class="muted">≈ ${eurP(precioViviendaTramo(t))}/vivienda</div></div></div>`).join("")}
       <div class="muted" style="margin-top:6px">La contrata el presidente con el acuerdo de la comunidad. Los vecinos nunca pagan.</div>
      ${hyp(NOTA)}</div>`;
+=======
+      ${c.tramos.map(t => `<div class="row"><span>${tramoLabel(t)}</span><div style="text-align:right"><b>${eurP(t.cuotaMensual)}/mes</b><div class="muted">≈ ${eurP(precioViviendaTramo(t))}/vivienda</div></div></div>`).join("")}`;
+>>>>>>> c6456778d8c2c60b9c74c07c4e7831cfa341e50e
 }
 function renderPlanesPublico() {
   $("main").innerHTML = `<button class="link" onclick="verPlanes=false;render()">← Volver</button>
@@ -535,6 +543,7 @@ function addInc() {
 function presupuestosHTML(i) {
   const of = i.ofertas || [], resuelta = i.estado === "Resuelta";
   if (!of.length && !(isPres() && !resuelta)) return "";
+<<<<<<< HEAD
   const lista = of.map(o => {
     const v = S.votaciones.find(x => x.id === o.votacion);
     const tag = !v ? "" : v.estado !== "cerrada" ? `<span class="tag warn">En votación</span>` : v.aprobada ? `<span class="tag ok">Aprobado</span>` : `<span class="tag">Rechazado</span>`;
@@ -545,6 +554,23 @@ function presupuestosHTML(i) {
       <div class="actions"><button class="btn sec sm" onclick="addOferta(${i.id})">Publicar presupuesto y abrir votación</button></div>
       <div class="muted">Al publicarlo se abre una votación en la pestaña Votar. Ciérrala allí para llevar el gasto a Cuentas.</div>` : "";
   return `<div style="margin-top:10px"><b>Presupuestos</b>${lista}${form}</div>`;
+=======
+  const ya = canVote() && of.some(o => o.votos.includes(voterKey()));
+  const lista = of.map(o => `<div class="row"><div>${esc(o.proveedor)} · <b>${eur(o.importe)}</b>
+      ${o.detalle ? `<div class="muted">${esc(o.detalle)}</div>` : ""}
+      ${i.votacion ? `<div class="muted">${o.votos.length} voto(s)</div>` : ""}</div>
+      ${i.ganador === o.id ? `<span class="tag ok">Elegido</span>` : abierta && canVote() && !ya ? `<button class="btn sm" onclick="votarPres(${i.id},${o.id})">Votar</button>` : ""}</div>`).join("");
+  let pie = "";
+  if (abierta) pie = `<div class="muted" style="margin-top:6px">Votación abierta · 1 voto por vivienda · ${ya ? "ya has votado" : canVote() ? "elige un presupuesto" : "solo votan los propietarios"}</div>`
+    + (isPres() ? `<div class="actions"><button class="btn sm" onclick="cerrarVotoPres(${i.id})">Cerrar votación y resolver</button></div>` : "");
+  else if (i.votacion === "cerrada") pie = `<div class="muted" style="margin-top:6px">Votación cerrada. El gasto se ha publicado en Cuentas.</div>`;
+  else if (isPres() && !resuelta) pie = `<label style="margin-left: 5px">Proveedor</label><input id="p_p${i.id}"><label>Importe (€)</label><input id="p_i${i.id}" type="number" step="0.01" min="0">
+      <label>Detalle (opcional)</label><input id="p_d${i.id}">
+      <div class="actions"><button class="btn sec sm" style="margin-bottom: 10px" onclick="addOferta(${i.id})">Publicar presupuesto</button>
+      ${of.length >= 2 ? `<button class="btn sm" onclick="abrirVotoPres(${i.id})">Abrir votación a los vecinos</button>` : ""}</div>
+      <div class="muted">Pide los presupuestos fuera de Vecinda y publícalos aquí (mínimo 2 para votar).</div>`;
+  return `<div style="margin-top:10px"><b>Presupuestos</b>${lista}${pie}</div>`;
+>>>>>>> c6456778d8c2c60b9c74c07c4e7831cfa341e50e
 }
 function addOferta(id) {
   const i = S.incidencias.find(x => x.id === id); if (!isPres() || !i) return;
