@@ -328,7 +328,7 @@ function ventaForm() {
     <label>Nombre del comprador (opcional)</label><input id="t_comp" placeholder="Si ya lo sabes">
     <label>Fecha prevista de la escritura</label><input id="t_fecha" type="date">
     ${hayInq ? `<label>¿Qué pasa con tu inquilino?</label><select id="t_inq"><option value="sigue">Sigue en la vivienda (el contrato de alquiler continúa con el comprador)</option><option value="baja">Se le da de baja de Vecinda</option></select>` : ""}
-    <div class="hyp" style="margin:0 0 10px">Hipótesis: al vender, la vivienda conserva sus deudas con la comunidad. Por ley (LPH art. 9) el comprador responde de las cuotas del año en curso y del anterior, y el vendedor debe aportar un certificado de estar al corriente. Por verificar.</div>
+    <div class="hyp" style="margin:0 0 10px">Hipótesis: al vender, la vivienda conserva sus deudas con la comunidad. Por ley (LPH art. 9) el comprador responde de las cuotas de la parte vencida del año en curso y de los tres años naturales anteriores, y el vendedor debe aportar un certificado de estar al corriente. Por verificar.</div>
     <div class="actions"><button class="btn sm" onclick="pedirVenta()">Solicitar certificado y avisar</button><button class="btn sec sm" onclick="verVenta=false;render()">Cancelar</button></div></div>`;
 }
 function pedirVenta() {
